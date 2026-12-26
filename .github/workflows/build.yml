@@ -12,9 +12,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.1
-      - run: gradle build
-        working-directory: hollow_stalker_neoforge/hollow_stalker
+      - name: Build the mod
+        run: |
+          for z in *.zip; do if [ -f "$z" ]; then unzip -o "$z"; fi; done
+          FILE=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$FILE" ]; then echo "settings.gradle is missing, upload the mod files"; exit 1; fi
+          cd "$(dirname "$FILE")"
+          gradle build
       - uses: actions/upload-artifact@v4
         with:
           name: hollow-stalker-jar
-          path: hollow_stalker_neoforge/hollow_stalker/build/libs/*.jar
+          path: '**/build/libs/*.jar'
